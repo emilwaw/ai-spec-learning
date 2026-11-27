@@ -1,0 +1,8 @@
+# Default owner for everything. Add collaborators per area as the team grows.
+*                         @emilwaw
+/specs/                   @emilwaw
+/docs/adr/                @emilwaw
+/.specify/memory/         @emilwaw
+/AGENTS.md                @emilwaw
+/CLAUDE.md                @emilwaw
+/.claude/                 @emilwaw

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  docs:
+    name: Docs and agent config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Claude settings JSON
+        run: jq empty .claude/settings.json
+      - name: Hook scripts are executable and parse
+        run: |
+          for f in .claude/hooks/*.sh; do
+            test -x "$f" || { echo "$f is not executable"; exit 1; }
+            bash -n "$f"
+          done
+      - name: ADRs have a status
+        run: |
+          for f in docs/adr/[0-9]*.md; do
+            grep -qE '^status: *(proposed|accepted|rejected|superseded)' "$f" || { echo "$f has no valid status"; exit 1; }
+          done
+      - name: Specs have no unresolved clarifications on main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if grep -rn 'NEEDS CLARIFICATION' specs/ --include=spec.md; then exit 1; fi
+
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: TODO add lint and test once the stack is chosen
+        run: echo "No code yet."
