@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: Draft
+**Status**: Clarified
 
 **Input**: User description: "Share an article: a team member can share a link to an article with a title and an optional note, so the rest of the team can see it in a shared list. Each shared article records who shared it and when. Duplicate links are detected. Members can see the list of shared articles, newest first."
 
@@ -111,6 +111,8 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
 
 - **FR-001**: Members MUST be able to share an article by providing a link and a title, and optionally a note.
 - **FR-002**: The system MUST accept only absolute `http` or `https` links.
+- **FR-002a**: The system MUST reject input whose fields have the wrong type (for example a number as
+  title) or that contains fields other than link, title and note, naming each offending field.
 - **FR-003**: The system MUST reject a title that is missing, blank or longer than 200 characters, a note
   longer than 1,000 characters, and a link longer than 2,000 characters, naming every failing field.
 - **FR-004**: The system MUST record, for each shared article, the member who shared it and the date and
@@ -120,7 +122,7 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
   without a key, or with an unknown key, MUST be refused and nothing is saved or shown.
 - **FR-006**: The system MUST detect when a shared link matches an already shared link. Two links match
   when they are equal after: lower-casing the scheme and domain, removing a default port (`:80` for http,
-  `:443` for https), removing a trailing slash on the path, and removing a `#fragment`. The path and query
+  `:443` for https), removing a single trailing slash on the path, and removing a `#fragment`. The path and query
   keep their letter case, and `www.` is not removed.
 - **FR-007**: When a duplicate is detected, the system MUST reject the share, create no new entry, and
   show the existing article including who shared it and when.
@@ -139,7 +141,7 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
 
 ### Measurable Outcomes
 
-- **SC-001**: Sharing an article takes a single action with at most three inputs (link, title, note).
+- **SC-001**: Sharing an article takes one request with at most three inputs (link, title, note).
 - **SC-002**: A newly shared article is visible to every member the next time they view the list, with no
   manual step.
 - **SC-003**: In a list of 500 articles, no link appears twice.
@@ -155,3 +157,5 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
 - Marking articles as read, tags and search are out of scope (see `docs/product/vision.md`).
 - The list returns all articles; paging is unnecessary below roughly 500 articles.
 - The service does not fetch the linked page; the member supplies the title.
+- If a member is later removed from the team list, their articles stay and show the member's id with
+  the name "Former member".
