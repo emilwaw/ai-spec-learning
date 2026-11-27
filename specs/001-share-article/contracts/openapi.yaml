@@ -1,0 +1,90 @@
+openapi: 3.1.0
+info:
+  title: Readlist API (feature 001)
+  version: 0.1.0
+components:
+  securitySchemes:
+    memberKey:
+      type: http
+      scheme: bearer
+  schemas:
+    Article:
+      type: object
+      required: [id, url, title, note, sharedBy, sharedAt]
+      properties:
+        id: { type: integer }
+        url: { type: string, format: uri }
+        title: { type: string }
+        note: { type: [string, 'null'] }
+        sharedBy:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string }
+            name: { type: string }
+        sharedAt: { type: string, format: date-time }
+    NewArticle:
+      type: object
+      required: [url, title]
+      additionalProperties: false
+      properties:
+        url: { type: string }
+        title: { type: string }
+        note: { type: string }
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string, enum: [validation, unauthorized, duplicate] }
+        message: { type: string }
+        fields:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                { type: string, description: 'url, title, note, or the name of an unknown field' }
+              message: { type: string }
+        existing: { $ref: '#/components/schemas/Article' }
+security:
+  - memberKey: []
+paths:
+  /articles:
+    post:
+      summary: Share an article (Stories 1 and 3). The runtime route schema checks only that the body is an object; required fields, types, unknown fields and limits are validated in code so every failing field is reported (research R6).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewArticle' }
+      responses:
+        '201':
+          description: Saved
+          content: { application/json: { schema: { $ref: '#/components/schemas/Article' } } }
+        '400':
+          description: Validation failed; `fields` lists every failing field
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '401':
+          description: Missing or unknown key
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '409':
+          description: Duplicate link; `existing` holds the article already shared
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    get:
+      summary: List shared articles, newest first (Story 2)
+      responses:
+        '200':
+          description: All articles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [articles]
+                properties:
+                  articles:
+                    type: array
+                    items: { $ref: '#/components/schemas/Article' }
+        '401':
+          description: Missing or unknown key
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }

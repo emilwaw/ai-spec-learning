@@ -4,9 +4,18 @@
 
 **Created**: 2026-11-27
 
-**Status**: Draft
+**Status**: Clarified
 
 **Input**: User description: "Share an article: a team member can share a link to an article with a title and an optional note, so the rest of the team can see it in a shared list. Each shared article records who shared it and when. Duplicate links are detected. Members can see the list of shared articles, newest first."
+
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: How is a member identified while there are no user accounts? → A: A fixed team list maintained by an
+  administrator; each member has a name and a personal secret key sent with every request (FR-005).
+- Q: What happens when a duplicate link is shared? → A: The share is rejected and the existing article is
+  shown, including who shared it and when (FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -36,6 +45,8 @@ sharer and the time of sharing.
 6. **Given** a member, **When** they share a link, title and note with spaces around them, **Then** the
    spaces are removed before saving; a title of only spaces counts as missing and a note of only spaces is
    saved as no note.
+7. **Given** a request with no key or an unknown key, **When** it tries to share or list articles,
+   **Then** it is refused, nothing is saved and no articles are shown.
 
 ---
 
@@ -64,8 +75,7 @@ order and the fields shown.
 ### User Story 3 - Avoid sharing the same article twice (Priority: P3)
 
 When a member shares a link that was already shared, they learn that it is already in the list and who
-shared it, instead of creating a second entry. (Written for the proposed answer to FR-007, "reject";
-if the answer changes, this story changes with it.)
+shared it, instead of creating a second entry.
 
 **Why this priority**: Duplicates clutter the list, but the product still works without this check.
 
@@ -101,19 +111,21 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
 
 - **FR-001**: Members MUST be able to share an article by providing a link and a title, and optionally a note.
 - **FR-002**: The system MUST accept only absolute `http` or `https` links.
+- **FR-002a**: The system MUST reject input whose fields have the wrong type (for example a number as
+  title) or that contains fields other than link, title and note, naming each offending field.
 - **FR-003**: The system MUST reject a title that is missing, blank or longer than 200 characters, a note
   longer than 1,000 characters, and a link longer than 2,000 characters, naming every failing field.
 - **FR-004**: The system MUST record, for each shared article, the member who shared it and the date and
   time it was shared.
-- **FR-005**: The system MUST identify the sharing member by [NEEDS CLARIFICATION: how is a member
-  identified while there are no user accounts? a name the member types, a fixed team list with a personal
-  key each, or real sign-in?]
+- **FR-005**: The system MUST identify the member making each request by a personal secret key. Members
+  come from a fixed team list maintained by an administrator, each member with a name and a key. Requests
+  without a key, or with an unknown key, MUST be refused and nothing is saved or shown.
 - **FR-006**: The system MUST detect when a shared link matches an already shared link. Two links match
   when they are equal after: lower-casing the scheme and domain, removing a default port (`:80` for http,
-  `:443` for https), removing a trailing slash on the path, and removing a `#fragment`. The path and query
+  `:443` for https), removing a single trailing slash on the path, and removing a `#fragment`. The path and query
   keep their letter case, and `www.` is not removed.
-- **FR-007**: When a duplicate is detected, the system MUST [NEEDS CLARIFICATION: reject it and show the
-  existing article (proposed), or save it anyway and mark it as a duplicate?]
+- **FR-007**: When a duplicate is detected, the system MUST reject the share, create no new entry, and
+  show the existing article including who shared it and when.
 - **FR-008**: Members MUST be able to list all shared articles, most recently shared first (ties: the one
   saved later first), showing title, link, note, sharer and time shared.
 - **FR-009**: Shared articles MUST still be listed after the service restarts.
@@ -122,13 +134,14 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
 
 - **Article**: a shared link with its title, optional note, the member who shared it and when. The link,
   after normalisation, is unique.
-- **Member**: a person in the team who can share and view articles; identified as decided in FR-005.
+- **Member**: a person on the team list who can share and view articles; has a display name and a
+  personal secret key (FR-005).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Sharing an article takes a single action with at most three inputs (link, title, note).
+- **SC-001**: Sharing an article takes one request with at most three inputs (link, title, note).
 - **SC-002**: A newly shared article is visible to every member the next time they view the list, with no
   manual step.
 - **SC-003**: In a list of 500 articles, no link appears twice.
@@ -137,8 +150,12 @@ Each edge case below is also an acceptance scenario above, so it gets a test.
 ## Assumptions
 
 - One team uses the service; there is no separation between teams in this version.
+- Managing the team list (adding or removing members, rotating keys) is an administrator task done
+  outside the product in this version; there is no self sign-up.
 - Every member can see every shared article; there are no private articles.
 - Editing and deleting shared articles are out of scope here and will get their own spec.
 - Marking articles as read, tags and search are out of scope (see `docs/product/vision.md`).
 - The list returns all articles; paging is unnecessary below roughly 500 articles.
 - The service does not fetch the linked page; the member supplies the title.
+- If a member is later removed from the team list, their articles stay and show the member's id with
+  the name "Former member".
