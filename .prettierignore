@@ -1,0 +1,6 @@
+.specify/
+.claude/skills/speckit-*/
+node_modules/
+dist/
+package-lock.json
+*.md
