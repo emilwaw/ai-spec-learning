@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 open: FR-005 member identity, FR-007 duplicate handling)
+- [x] No [NEEDS CLARIFICATION] markers remain (FR-005 and FR-007 answered 2026-11-27)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
