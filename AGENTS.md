@@ -1,16 +1,18 @@
 # AGENTS.md
 
 ## Project
-ai-spec-learning: TODO one sentence on what it is and who it is for.
-Stack: TODO (see `.specify/memory/constitution.md`, "Technology and constraints").
+Readlist (example project for practising spec-driven development): a small web API that lets a team
+share links to articles and track who has read them.
+Stack: TypeScript on Node 22, Fastify 5, Vitest, SQLite (see the constitution and ADR-0003).
 
 ## Commands
-- Install: TODO
-- Test: TODO (single file: TODO)
-- Lint and types: TODO
-- Run locally: TODO
+- Install: `npm ci`
+- Test: `npm test` (single file: `npx vitest run tests/health.test.ts`)
+- Lint and types: `npm run lint` (Prettier check + `tsc --noEmit`)
+- Run locally: `npm run dev`, then `curl localhost:3000/health`
 
-When these are known, also set `TEST_CMD` and `FORMAT_CMD` in `.claude/hooks/project-commands.sh`.
+Code lives in `src/` (`app.ts` builds the Fastify app, `server.ts` starts it); tests in `tests/`.
+If you change these commands, also update `.claude/hooks/project-commands.sh`.
 
 ## How we work (spec-driven)
 1. No code without a spec. New feature: `/speckit-specify`, then `/speckit-clarify`.

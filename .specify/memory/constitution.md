@@ -1,6 +1,6 @@
-# ai-spec-learning Constitution
+# Readlist Constitution
 
-<!-- DRAFT. Review in the scaffolding PR. Fill every TODO before the first feature spec.
+<!-- DRAFT. Example project "Readlist" chosen to practise the workflow; replace freely.
      Refine later with /speckit-constitution; every change after ratification needs an ADR. -->
 
 ## Core Principles
@@ -28,10 +28,14 @@ under 400 changed lines of code). Added complexity must be justified in `plan.md
 
 ## Technology and constraints
 
-- Language and runtime: TODO (for example TypeScript on Node 22)
-- Storage: TODO
-- Hosting and deployment: TODO
-- Test, lint and format commands: TODO (also update AGENTS.md and `.claude/hooks/`)
+<!-- Example values chosen to demonstrate the workflow; see ADR-0003. Change them freely while this is a draft. -->
+- Language and runtime: TypeScript (strict) on Node.js 22, ES modules
+- Web framework: Fastify 5; every route has a JSON schema for input and output
+- Storage: SQLite for v0.x through a thin repository layer, so it can be swapped later
+- Tests: Vitest; HTTP behaviour tested through `app.inject` without opening ports
+- Formatting and types: Prettier and `tsc --noEmit`; `npm run lint` runs both
+- Hosting and deployment: a single container; target platform decided by an ADR before first deploy
+- Commands: `npm test`, `npm run lint`, `npm run dev` (kept in sync with AGENTS.md and `.claude/hooks/project-commands.sh`)
 - Security: no secrets in the repository; configuration through environment variables,
   documented in `.env.example`.
 
